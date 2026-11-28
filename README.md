@@ -11,12 +11,20 @@ Squad lead and full stack engineer at [InCicle](https://www.incicle.com/), a mul
 
 ### Open source
 
-23 merged PRs in **module-federation/vite**, covering SSR, HMR, dev manifest and shared-dependency fixes, plus refactors that removed global state from the plugin.
+25 merged PRs in **module-federation/vite**, covering SSR, HMR, dev manifest and shared-dependency fixes, plus refactors that removed global state from the plugin.
 
+- [fix(ssr): keep a remote's server entry off the host's runtime instance](https://github.com/module-federation/vite/pull/1564)
 - [fix(ssr): let a remote the app registers replace the configured entry](https://github.com/module-federation/vite/pull/1517)
 - [fix(hmr): reset remote reconnect budget after a successful connection](https://github.com/module-federation/vite/pull/1483)
 - [fix: materialize the automatic JSX runtime share on a warm dev cache](https://github.com/module-federation/vite/pull/1220)
 - [fix: contain side effects of shared export detection](https://github.com/module-federation/vite/pull/1004)
+
+Bugs I hit in real use become minimal public reproductions first, e.g. [mf-vite-repro-ssr-vm-concurrent-link](https://github.com/Gmendesfonseca/mf-vite-repro-ssr-vm-concurrent-link).
+
+### Projects
+
+- **[Seleto](https://github.com/Gmendesfonseca/seleto-backend)**: recruitment platform (ATS) built as my graduation project, now evolving in public: every migration is logged with an ADR and before/after numbers. Latest: 183 type errors → 0, e2e 25/25 failing suites → 24/24 green.
+- **[NestJS-gRPC](https://github.com/Gmendesfonseca/NestJS-gRPC)**: NestJS microservices in an Nx monorepo talking over gRPC.
 
 ### Stack
 
