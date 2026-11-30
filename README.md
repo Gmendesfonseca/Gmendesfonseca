@@ -9,6 +9,8 @@ Squad lead and full stack engineer at [InCicle](https://www.incicle.com/), a mul
 - 🌍 Open source contributor to [module-federation/vite](https://github.com/module-federation/vite/pulls?q=is%3Apr+author%3AGmendesfonseca+is%3Amerged)
 - 🤖 Ship with AI agents, backed by verification gates that can actually fail
 
+The InCicle work above lives in private repositories; the public evidence is the open source PRs and the projects below.
+
 ### Open source
 
 25 merged PRs in **module-federation/vite**, covering SSR, HMR, dev manifest and shared-dependency fixes, plus refactors that removed global state from the plugin.
