@@ -23,12 +23,18 @@ Bugs I hit in real use become minimal public reproductions first, e.g. [mf-vite-
 
 ### Projects
 
-- **[Seleto](https://github.com/Gmendesfonseca/seleto-backend)**: recruitment platform (ATS) built as my graduation project, now evolving in public: every migration is logged with an ADR and before/after numbers. Latest: 183 type errors → 0, e2e 25/25 failing suites → 24/24 green.
+- **[Seleto](https://github.com/Gmendesfonseca/seleto-backend)**: recruitment platform (ATS) built as my graduation project, now evolving in public, with every milestone logged as an ADR plus before/after numbers:
+  - batched match recompute on requirement change: 31.4 s → 4.0 s (40,010 → 61 SQL statements) for a vacancy with 10,000 applicants
+  - multi-tenant security: threat model, 49-case IDOR suite, per-user rate limiting
+  - transactional outbox → BullMQ → idempotent email consumer, one OpenTelemetry trace across the queue
+  - Terraform for ECS Fargate, RDS, ElastiCache and SQS, covered by `terraform test` and applied against a local AWS emulator
+- **[seleto-mfe](https://github.com/Gmendesfonseca/seleto-mfe)**: Module Federation across bundlers, with a Vite host loading Seleto's candidate ranking from an Rsbuild remote.
+- **[repo-hygiene](https://github.com/Gmendesfonseca/repo-hygiene)**: Rust CLI that checks whether a repo is ready to go public: README, license, gitignore, leaked secrets and GitHub metadata.
 - **[NestJS-gRPC](https://github.com/Gmendesfonseca/NestJS-gRPC)**: NestJS microservices in an Nx monorepo talking over gRPC.
 
 ### Stack
 
-TypeScript · React · Vite · Module Federation · Vitest · NestJS · AdonisJS · PostgreSQL · Helm · CI/CD
+TypeScript · React · Vite · Rsbuild · Module Federation · Vitest · NestJS · AdonisJS · PostgreSQL · Redis · OpenTelemetry · Terraform · Rust · Helm · CI/CD
 
 ### Education
 
