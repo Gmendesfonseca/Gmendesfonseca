@@ -11,7 +11,7 @@ Squad lead and full stack engineer at [InCicle](https://www.incicle.com/), a mul
 
 The InCicle work above lives in private repositories; the public evidence is the open source PRs and the projects below.
 
-**Flagship: [Seleto](https://github.com/Gmendesfonseca/seleto-backend)**, a recruitment platform where a candidate status change becomes an email and a live screen update through an outbox, SQS and an Elixir service. To run the demo, clone seleto-backend and run `docker compose -f compose.demo.yaml up -d --build` ([details](https://github.com/Gmendesfonseca/seleto-backend#reviewer-tour)).
+**Flagship: [Seleto](https://github.com/Gmendesfonseca/seleto-backend)**, a recruitment platform where a candidate status change becomes an email and a live screen update through an outbox, SQS and an Elixir service, plus a Rails gig marketplace with escrow funded by signed webhooks. To run the demo, clone seleto-backend and run `docker compose -f compose.demo.yaml up -d --build` ([details](https://github.com/Gmendesfonseca/seleto-backend#reviewer-tour)).
 
 ### Open source
 
@@ -31,7 +31,7 @@ Bugs I hit in real use become minimal public reproductions first, e.g. [mf-vite-
   - NestJS API writes a transactional outbox; a relay publishes to SQS (emulated locally); the Elixir service consumes it idempotently, emails the candidate and pushes live status over Phoenix Channels to the ranking screen. One OpenTelemetry trace spans API, SQS and Elixir.
   - batched match recompute on requirement change: 31.4 s → 4.0 s (40,010 → 61 SQL statements) for 10,000 applicants ([results](https://github.com/Gmendesfonseca/seleto-backend/blob/main/perf/results/recompute.md))
   - multi-tenant security: a threat model, an IDOR test suite and per-user rate limiting. Tenant isolation is not complete: the known gaps are listed in the [backend README](https://github.com/Gmendesfonseca/seleto-backend#known-gaps-tracked-for-the-next-milestone)
-  - CI on main: 259 unit and 650 e2e tests, `terraform test` and the compose demo with smoke checks ([run](https://github.com/Gmendesfonseca/seleto-backend/actions/runs/46699790274))
+  - CI on main: unit and e2e tests, `terraform test` and the compose demo with smoke checks (test counts are in each run's job summary on the [Actions page](https://github.com/Gmendesfonseca/seleto-backend/actions/workflows/ci.yml))
   - Terraform for ECS Fargate, RDS, ElastiCache and SQS, applied against a local AWS emulator
 
 ```mermaid
@@ -43,11 +43,15 @@ flowchart LR
   SQS --> EX["seleto-notifications<br/>Elixir, Broadway"]
   EX --> Mail["Mailpit<br/>candidate email"]
   EX -->|Phoenix Channel| MFE
+  MKT["seleto-marketplace<br/>Rails gigs and escrow"] -.->|verifies Seleto token| API
+  MKT -->|fund escrow| PSP["fake PSP"]
+  PSP -->|signed webhook| MKT
   API -.->|one trace| Jaeger["Jaeger"]
   EX -.-> Jaeger
 ```
 
 - **[seleto-notifications](https://github.com/Gmendesfonseca/seleto-notifications)**: Elixir/Phoenix/Broadway service that consumes Seleto's outbox events from SQS, emails candidates idempotently and broadcasts live application status over Phoenix Channels.
+- **[seleto-marketplace](https://github.com/Gmendesfonseca/seleto-marketplace)**: Rails gig marketplace on Seleto: a company posts a gig, a candidate bids, the company accepts, and the escrow is funded by signed, deduplicated webhooks from a fake payment provider. It trusts Seleto's access tokens and runs in the same one-command demo. Payout and a ledger are not built yet.
 - **[seleto-mfe](https://github.com/Gmendesfonseca/seleto-mfe)**: Module Federation across bundlers, with a Vite host loading Seleto's candidate ranking from an Rsbuild remote.
 - **[repo-hygiene](https://github.com/Gmendesfonseca/repo-hygiene)**: Rust CLI that checks whether a repo is ready to go public: README, license, gitignore, leaked secrets and GitHub metadata.
 - **[NestJS-gRPC](https://github.com/Gmendesfonseca/NestJS-gRPC)**: NestJS microservices in an Nx monorepo talking over gRPC.
