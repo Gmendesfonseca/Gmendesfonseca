@@ -46,12 +46,17 @@ flowchart LR
   MKT["seleto-marketplace<br/>Rails gigs and escrow"] -.->|verifies Seleto token| API
   MKT -->|fund escrow| PSP["fake PSP"]
   PSP -->|signed webhook| MKT
+  MKT -->|"escrow.funded / released, outbox"| LQ["SQS<br/>ledger queue"]
+  LQ --> LED["seleto-ledger<br/>Go, double-entry"]
+  LED --> LPG[("Postgres<br/>entries sum to zero")]
   API -.->|one trace| Jaeger["Jaeger"]
   EX -.-> Jaeger
 ```
 
 - **[seleto-notifications](https://github.com/Gmendesfonseca/seleto-notifications)**: Elixir/Phoenix/Broadway service that consumes Seleto's outbox events from SQS, emails candidates idempotently and broadcasts live application status over Phoenix Channels.
-- **[seleto-marketplace](https://github.com/Gmendesfonseca/seleto-marketplace)**: Rails gig marketplace on Seleto: a company posts a gig, a candidate bids, the company accepts, and the escrow is funded by signed, deduplicated webhooks from a fake payment provider. It trusts Seleto's access tokens and runs in the same one-command demo. Payout and a ledger are not built yet.
+- **[seleto-marketplace](https://github.com/Gmendesfonseca/seleto-marketplace)**: Rails gig marketplace on Seleto: a company posts a gig, a candidate bids, the company accepts, and the escrow is funded by signed, deduplicated webhooks from a fake payment provider. It trusts Seleto's access tokens and runs in the same one-command demo. Escrow funding and release are written to an outbox and relayed to SQS for the ledger; paying out to a bank is not built.
+- **[seleto-ledger](https://github.com/Gmendesfonseca/seleto-ledger)**: Go double-entry ledger that consumes the marketplace's `escrow.funded` and `escrow.released` events from SQS (Floci locally), dedupes by `eventId` and keeps append-only entries that must sum to zero, enforced by Postgres.
+- **[seleto-platform](https://github.com/Gmendesfonseca/seleto-platform)**: local GitOps for Seleto on a kind cluster: one Helm chart per service, an Argo CD app-of-apps syncing from GitHub, and an OpenTelemetry Collector sending to Loki, Tempo and Prometheus, read in Grafana dashboards.
 - **[seleto-mfe](https://github.com/Gmendesfonseca/seleto-mfe)**: Module Federation across bundlers, with a Vite host loading Seleto's candidate ranking from an Rsbuild remote.
 - **[repo-hygiene](https://github.com/Gmendesfonseca/repo-hygiene)**: Rust CLI that checks whether a repo is ready to go public: README, license, gitignore, leaked secrets and GitHub metadata.
 - **[NestJS-gRPC](https://github.com/Gmendesfonseca/NestJS-gRPC)**: NestJS microservices in an Nx monorepo talking over gRPC.
