@@ -15,7 +15,7 @@ The InCicle work above lives in private repositories; the public evidence is the
 
 ### Open source
 
-25 merged PRs in **module-federation/vite**, covering SSR, HMR, dev manifest and shared-dependency fixes, plus refactors that removed global state from the plugin.
+27 merged PRs in **module-federation/vite**, covering SSR, HMR, dev manifest and shared-dependency fixes, plus refactors that removed global state from the plugin.
 
 - [fix(ssr): keep a remote's server entry off the host's runtime instance](https://github.com/module-federation/vite/pull/1564)
 - [fix(ssr): let a remote the app registers replace the configured entry](https://github.com/module-federation/vite/pull/1517)
@@ -31,7 +31,7 @@ Bugs I hit in real use become minimal public reproductions first, e.g. [mf-vite-
   - NestJS API writes a transactional outbox; a relay publishes to SQS (emulated locally); the Elixir service consumes it idempotently, emails the candidate and pushes live status over Phoenix Channels to the ranking screen. One OpenTelemetry trace spans API, SQS and Elixir.
   - batched match recompute on requirement change: 31.4 s → 4.0 s (40,010 → 61 SQL statements) for 10,000 applicants ([results](https://github.com/Gmendesfonseca/seleto-backend/blob/main/perf/results/recompute.md))
   - match scorer also ported to Rust (napi-rs) behind a flag and proven identical on 12,000 generated inputs: Rust scores 6x to 12x faster, but called from Node it is slower, because handing objects across the boundary costs more than the scoring and the recompute is SQL-bound, so TypeScript stays the default ([ADR 0007](https://github.com/Gmendesfonseca/seleto-backend/blob/main/docs/adr/0007-rust-batch-scorer.md), [results](https://github.com/Gmendesfonseca/seleto-backend/blob/main/perf/results/rust-scorer.md))
-  - multi-tenant security: a threat model, an IDOR test suite and per-user rate limiting. Tenant isolation is not complete: the known gaps are listed in the [backend README](https://github.com/Gmendesfonseca/seleto-backend#known-gaps-tracked-for-the-next-milestone)
+  - multi-tenant security: a threat model, an IDOR test suite and per-user rate limiting. Tenant isolation is not complete: the known gaps are listed in the [backend README](https://github.com/Gmendesfonseca/seleto-backend#known-gaps)
   - CI on main: unit and e2e tests, `terraform test` and the compose demo with smoke checks (test counts are in each run's job summary on the [Actions page](https://github.com/Gmendesfonseca/seleto-backend/actions/workflows/ci.yml))
   - Terraform for ECS Fargate, RDS, ElastiCache and SQS, applied against a local AWS emulator
 
@@ -58,13 +58,13 @@ flowchart LR
 - **[seleto-marketplace](https://github.com/Gmendesfonseca/seleto-marketplace)**: Rails gig marketplace on Seleto: a company posts a gig, a candidate bids, the company accepts, and the escrow is funded by signed, deduplicated webhooks from a fake payment provider. It trusts Seleto's access tokens and runs in the same one-command demo. Escrow funding and release are written to an outbox and relayed to SQS for the ledger; paying out to a bank is not built.
 - **[seleto-ledger](https://github.com/Gmendesfonseca/seleto-ledger)**: Go double-entry ledger that consumes the marketplace's `escrow.funded` and `escrow.released` events from SQS (Floci locally), dedupes by `eventId` and keeps append-only entries that must sum to zero, enforced by Postgres.
 - **[seleto-platform](https://github.com/Gmendesfonseca/seleto-platform)**: local GitOps for Seleto on a kind cluster: one Helm chart per service, an Argo CD app-of-apps syncing from GitHub, and an OpenTelemetry Collector sending to Loki, Tempo and Prometheus, read in Grafana dashboards.
-- **[seleto-mfe](https://github.com/Gmendesfonseca/seleto-mfe)**: Module Federation across bundlers, with a Vite host loading Seleto's candidate ranking from an Rsbuild remote.
-- **[repo-hygiene](https://github.com/Gmendesfonseca/repo-hygiene)**: Rust CLI that checks whether a repo is ready to go public: README, license, gitignore, leaked secrets and GitHub metadata.
+- **[seleto-mfe](https://github.com/Gmendesfonseca/seleto-mfe)**: Module Federation across bundlers, with a Vite host loading Seleto's candidate ranking from an Rsbuild remote and the gig marketplace from a Vite remote, all sharing one sign-in.
+- **[repo-hygiene](https://github.com/Gmendesfonseca/repo-hygiene)**: Rust CLI that checks whether a repo is ready to go public: README, license, gitignore, leaked secrets and GitHub metadata. It can also audit every public repo of an account through the GitHub API.
 - **[NestJS-gRPC](https://github.com/Gmendesfonseca/NestJS-gRPC)**: NestJS microservices in an Nx monorepo talking over gRPC.
 
 ### Stack
 
-TypeScript · React · Vite · Rsbuild · Module Federation · Vitest · NestJS · AdonisJS · Elixir · Phoenix · PostgreSQL · SQS · OpenTelemetry · Terraform · Rust
+TypeScript · React · Vite · Rsbuild · Module Federation · Vitest · NestJS · AdonisJS · Go · Elixir · Phoenix · Ruby on Rails · Rust · PostgreSQL · SQS · OpenTelemetry · Terraform · Kubernetes · Helm · Argo CD
 
 ### Education
 
